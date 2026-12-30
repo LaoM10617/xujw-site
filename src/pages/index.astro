@@ -3,6 +3,8 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { Image } from 'astro:assets';
+import avatar from '../assets/avatar.jpg';
 ---
 
 <!doctype html>
@@ -14,11 +16,26 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		<Header />
 		<main>
 			<h1>🍵 Hello, kind Visitors!</h1>
+			<p>Welcome to my homepage!👽</p>
+
+			<div class="intro">
+			<Image
+				src={avatar}
+				alt="个人照片"
+				width={240}
+				class="hero-img"
+			/>
 			<p>
-				Welcome to my homepage👽 <br>
-				I'm a Msc. CS Graduate, just struggling with my first full-time job as an AI Software Developer. Hope I can make it through the first year and earn my entrance into a promised PhD in my contract.<br>
-				I speak Mandarin, Shanghainese, English and German (Grüß Gott!🥨). Now learning Japanese, Polish, Cantonese (from my boyfriend) and Bayisch perhaps? <br>
-				<br>
+				I'm a Msc. CS Graduate, just struggling with my first full-time job as an AI
+				Software Developer. Hope I can make it through the first year and earn my
+				entrance into a promised PhD in my contract.
+			</p>
+			<p>
+				I speak Mandarin, Shanghainese, English and German (Grüß Gott!). Now
+				learning Japanese, Polish, Cantonese and Bayrisch perhaps?
+			</p>
+			</div>
+			<p>
 				Anyway these are not important at all. It's not linkedin here. Important is, nice to meet you 👽, have a lot of funnnnn and loveeee here! <br>
 				Contact: LaoM10.6.17@outlook.com
 			</p>
@@ -42,3 +59,27 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		<Footer />
 	</body>
 </html>
+<style>
+  .intro {
+    /* 清除浮动，确保下面的 "Something about me:" 另起一行 */
+    display: flow-root;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-img {
+    float: left;                  /* 让图片靠左，文字自然环绕到右侧和下方 */
+    width: 240px;
+    height: auto;
+    margin: 0.25rem 1.5rem 0.75rem 0; /* 右边和下边留出呼吸感 */
+    border-radius: 12px;
+  }
+
+  /* 手机窄屏时取消环绕，恢复上下排列 */
+  @media (max-width: 560px) {
+    .hero-img {
+      float: none;
+      display: block;
+      margin: 0 auto 1rem;
+    }
+  }
+</style>
