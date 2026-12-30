@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import { SITE_TITLE } from '../../consts';
+
+const demos = (await getCollection('demos')).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Demos | ${SITE_TITLE}`} description="Web app demos by Jingwen Xu." />
+		<style>
+			main {
+				width: 960px;
+			}
+			.empty {
+				padding: 4rem 0;
+				text-align: center;
+				color: rgb(var(--gray));
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1 class="sr-only">Demos</h1>
+			{demos.length > 0 ? (
+				<CardGrid
+					items={demos.map(({ data }) => ({
+						href: data.url,
+						title: data.title,
+						date: data.date,
+						image: data.cover,
+						description: data.description,
+					}))}
+				/>
+			) : (
+				<p class="empty">The author is lazy and hasn't uploaded any demos yet.</p>
+			)}
+		</main>
+		<Footer />
+	</body>
+</html>

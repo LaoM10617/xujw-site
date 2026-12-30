@@ -1,0 +1,8 @@
+# Demos 页面的内容，按日期从新到旧显示。没有条目时，页面显示默认提示语。
+# 添加 demo：复制下面的模板，去掉每行开头的 "# "。
+#
+# - title: My first demo
+#   description: One sentence about it        # 可选
+#   date: 2027-01-15
+#   cover: ../assets/demos/my-first-demo.jpg  # 可选，建议 2:1 横图
+#   url: https://example.com                  # 外部网址，或本站路径如 /my-demo/

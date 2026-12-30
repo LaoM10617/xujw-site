@@ -1,0 +1,154 @@
+---
+import 'photoswipe/style.css';
+import { getImage, Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
+
+// Longest side of the enlarged photo, in pixels
+const FULL_SIZE = 2400;
+
+const entries = (await getCollection('photos')).sort((a, b) => a.data.order - b.data.order);
+
+const photos = await Promise.all(
+	entries.map(async ({ data }) => {
+		const { image, alt, title, location, date } = data;
+		const ratio = image.width / image.height;
+		const scale = Math.min(1, FULL_SIZE / Math.max(image.width, image.height));
+		const width = Math.round(image.width * scale);
+		const height = Math.round(image.height * scale);
+		const full = await getImage({ src: image, width, height, quality: 85 });
+		const caption = [
+			title,
+			location,
+			date?.toLocaleDateString('en-us', { year: 'numeric', month: 'short', timeZone: 'UTC' }),
+		]
+			.filter(Boolean)
+			.join(' · ');
+		return { image, alt, ratio, width, height, caption, href: full.src };
+	}),
+);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Media | ${SITE_TITLE}`} description="Photography by Jingwen Xu." />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1 class="sr-only">Media</h1>
+			<ul id="gallery">
+				{photos.map((photo, i) => (
+					<li style={`--ratio: ${photo.ratio.toFixed(4)}`}>
+						<a
+							href={photo.href}
+							data-pswp-width={photo.width}
+							data-pswp-height={photo.height}
+							data-caption={photo.caption}
+						>
+							<Image
+								src={photo.image}
+								alt={photo.alt}
+								width={Math.min(900, photo.image.width)}
+								widths={[300, 600, 900, 1400].filter((w) => w <= photo.image.width)}
+								sizes={`min(100vw, ${Math.round(photo.ratio * 44)}vw, ${Math.round(photo.ratio * 650)}px)`}
+								loading={i < 4 ? 'eager' : 'lazy'}
+							/>
+						</a>
+					</li>
+				))}
+			</ul>
+		</main>
+		<Footer />
+		<script>
+			import PhotoSwipeLightbox from 'photoswipe/lightbox';
+
+			const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+			const lightbox = new PhotoSwipeLightbox({
+				gallery: '#gallery',
+				children: 'a',
+				pswpModule: () => import('photoswipe'),
+				bgOpacity: 0.95,
+				showHideAnimationType: reduceMotion ? 'none' : 'zoom',
+			});
+
+			lightbox.on('uiRegister', () => {
+				lightbox.pswp?.ui?.registerElement({
+					name: 'caption',
+					appendTo: 'root',
+					onInit: (el, pswp) => {
+						pswp.on('change', () => {
+							el.textContent = pswp.currSlide?.data.element?.dataset.caption ?? '';
+						});
+					},
+				});
+			});
+
+			lightbox.init();
+		</script>
+	</body>
+</html>
+<style>
+	main {
+		width: 1600px;
+		max-width: 100%;
+		box-sizing: border-box;
+		padding: 1rem;
+	}
+
+	/* Justified rows: each photo's width follows its aspect ratio, so photos in a row
+	   share one height and grow together to fill the line. */
+	ul {
+		--row-height: clamp(150px, 26vw, 380px);
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		flex: var(--ratio) 1 calc(var(--ratio) * var(--row-height));
+		/* Keeps a short last row from being blown up */
+		max-width: calc(var(--ratio) * var(--row-height) * 1.7);
+		aspect-ratio: var(--ratio);
+	}
+	a {
+		display: block;
+		height: 100%;
+		overflow: hidden;
+		cursor: zoom-in;
+	}
+	a:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 2px;
+	}
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: 0;
+		transition: filter 0.2s ease;
+	}
+	a:hover img {
+		filter: brightness(1.08);
+	}
+
+	/* PhotoSwipe adds this element at runtime, outside Astro's scoped styles */
+	:global(.pswp__caption) {
+		position: absolute;
+		inset: auto 0 0;
+		padding: 1rem;
+		color: #fff;
+		font-size: 1rem;
+		text-align: center;
+		text-shadow: 0 1px 4px #000;
+		pointer-events: none;
+	}
+</style>

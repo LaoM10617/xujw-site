@@ -1,0 +1,23 @@
+# Media 页面的照片，按这里的先后顺序显示。
+# 添加照片：把文件放进 src/assets/photos/，再在这里加一条。
+#   image 和 alt（给读屏软件用的画面描述）必填；
+#   title、location、date 可选，填了会显示在放大后的照片下方。例如：
+#
+# - image: ../assets/photos/foto-6.jpg
+#   alt: A tram crossing a bridge at night
+#   title: Last tram
+#   location: Munich
+#   date: 2026-12-30
+
+- image: ../assets/photos/foto-1.jpg
+  alt: A small wooden hut on a snowy slope below a conifer forest
+
+- image: ../assets/photos/foto-2.jpg
+  alt: Alpine lodges in the snow with a mountain range under a deep blue sky
+
+- image: ../assets/photos/foto-3.jpg
+  alt: Sunlit snowy peaks behind a dark forest, with a bench beside a path
+
+- image: ../assets/photos/foto-4.jpg
+  alt: Snow falling over the rooftops of Munich around a church clock tower
+
